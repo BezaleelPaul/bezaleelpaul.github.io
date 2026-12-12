@@ -137,7 +137,15 @@ export function ExperienceTimeline() {
               <div className="experience-entry-bottom">
                 <span>FIELD NOTES / {entry.number}</span>
                 {entry.number === '03' && <a href="https://github.com/BezaleelPaul/Drishti-AI" target="_blank" rel="noopener noreferrer">PROJECT REPOSITORY <ArrowUpRight size={13} /></a>}
-                {entry.number === '02' && <a href="https://www.ieee.org/" target="_blank" rel="noopener noreferrer">IEEE <ArrowUpRight size={13} /></a>}
+                {entry.number === '03' && (
+                  <a
+                    href="https://ieee-collabratec.ieee.org/app/p/BezaleelPaulN"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    IEEE COLLABRATEC <ArrowUpRight size={13} />
+                  </a>
+                )}
                 {entry.number === '01' && <span>PROFESSIONAL EXPERIENCE</span>}
               </div>
             </article>

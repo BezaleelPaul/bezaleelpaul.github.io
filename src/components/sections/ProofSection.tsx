@@ -23,8 +23,8 @@ const proofItems = [
     metric: '2',
     metricLabel: 'degree programmes',
     extra: 'CMR University · IIT Madras',
-    href: 'https://study.iitm.ac.in/ds/',
-    link: 'IIT MADRAS PROGRAMME',
+    href: 'https://app.onlinedegree.iitm.ac.in/student/26F2000046',
+    link: 'IIT MADRAS PROFILE',
     icon: GraduationCap,
   },
   {
@@ -47,8 +47,8 @@ const proofItems = [
     metric: 'IEEE',
     metricLabel: 'student branch',
     extra: 'Webmaster / EXCOM · Dec 2025 — Sep 2026',
-    href: 'https://www.ieee.org/',
-    link: 'ABOUT IEEE',
+    href: 'https://ieee-collabratec.ieee.org/app/p/BezaleelPaulN',
+    link: 'IEEE COLLABRATEC',
     icon: GitBranch,
   },
   {
