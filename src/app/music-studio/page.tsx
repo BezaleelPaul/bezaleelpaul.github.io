@@ -33,10 +33,10 @@ export default function MusicStudioPage() {
 
   return (
     <main className="studio-page">
-      <div className="studio-topbar">
+      <header className="studio-topbar">
         <Link href="/" className="studio-back"><ArrowLeft size={16} /> Back to portfolio</Link>
         <span className="studio-status"><span /> PERSONAL AUDIO ARCHIVE / 001</span>
-      </div>
+      </header>
 
       <section className="studio-hero">
         <p className="studio-kicker">OFF THE CLOCK / ON THE FREQUENCY</p>

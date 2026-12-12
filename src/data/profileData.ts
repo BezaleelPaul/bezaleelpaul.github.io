@@ -11,14 +11,14 @@ import {
 export const INITIAL_PROFILE: PilotProfile = {
   name: "Bezaleel Paul N",
   callsign: "BezForge",
-  headline: "Applied AI & Software Engineering",
-  subheadline: "B.Tech Computer Science at CMR University · BS in Data Science at IIT Madras · Building practical software and applied-AI systems.",
+  headline: "Co-Founder (Software) at EvoGrow · Applied AI & Systems",
+  subheadline: "Co-Founder (Software) at EvoGrow LLP · B.Tech CSE at CMR University · BS Data Science at IIT Madras · Building Drishti Clinical AI and scalable software.",
   location: "Bangalore, India",
-  status: "Open to SWE Internships & Collaborations",
+  status: "Co-Founder (Software) at EvoGrow LLP · Open to Collaborations",
   bio: [
-    "I am Bezaleel Paul N, a software developer and computer science undergraduate based in Bengaluru, India. I am pursuing a B.Tech in Computer Science and Engineering at CMR University alongside the BS in Data Science programme at IIT Madras.",
-    "My primary interests are applied AI and software engineering: turning real requirements into usable systems, evaluating models carefully, and building dependable applications. I also work with Flutter and modern web technologies when they fit the problem.",
-    "I also contribute to the developer community through open-source work and technical events. I previously served as a Webmaster and EXCOM volunteer with the IEEE CMR University Student Branch. I am particularly interested in engineering fundamentals, thoughtful product design, and continuous learning."
+    "I am Bezaleel Paul N, Co-Founder (Software) at EvoGrow LLP and a software engineer based in Bengaluru, India. I am pursuing a B.Tech in Computer Science and Engineering at CMR University alongside the BS in Data Science programme at IIT Madras.",
+    "At EvoGrow, I lead software architecture, offline-first edge AI pipelines (including Drishti Clinical AI for Diabetic Retinopathy screening), and full-stack product delivery across mobile, desktop, and web.",
+    "I also contribute to the developer community through open-source work and technical events, previously serving as Webmaster and EXCOM volunteer with the IEEE CMR University Student Branch."
   ],
   education: [
     {
@@ -52,7 +52,8 @@ export const INITIAL_PROFILE: PilotProfile = {
     { name: "LeetCode", handle: "BezaleelPaulN", url: "https://leetcode.com/u/BezaleelPaulN/", icon: "code", primary: true },
     { name: "Codeforces", handle: "BezaleelPaulN", url: "https://codeforces.com/profile/BezaleelPaulN2228", icon: "terminal" },
     { name: "Kaggle", handle: "bezaleelpaul", url: "https://www.kaggle.com/bezaleelpaul", icon: "database" },
-    { name: "Email", handle: "bezaleel321@gmail.com", url: "mailto:bezaleel321@gmail.com", icon: "mail", primary: true }
+    { name: "Email", handle: "bezaleel321@gmail.com", url: "mailto:bezaleel321@gmail.com", icon: "mail", primary: true },
+    { name: "Phone", handle: "+91 7892347356", url: "tel:+917892347356", icon: "phone", primary: true }
   ]
 };
 
@@ -89,7 +90,8 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     stack: ["Python", "Streamlit", "XGBoost", "Plotly", "NumPy", "Scikit-Learn"],
     featured: true,
     repoUrl: "https://github.com/BezaleelPaul/bnmit-nadicare-health",
-    imageUrl: "https://raw.githubusercontent.com/BezaleelPaul/bnmit-nadicare-health/main/screenshots/screencapture-localhost-8501-2026-03-16-19_31_57.png",
+    repoPrivate: true,
+    imageUrl: "",
     demoUrl: null,
     status: "Active",
     metrics: "Simulates continuous physiological load curves with dynamic recovery prediction.",
@@ -171,7 +173,8 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     stack: ["Python", "TensorFlow", "Flutter", "Computer Vision", "Explainable AI", "MATLAB"],
     featured: true,
     repoUrl: "https://github.com/BezaleelPaul/Drishti-AI",
-    imageUrl: "https://raw.githubusercontent.com/BezaleelPaul/Drishti-AI/master/presentation/screenshots/01_phc_dashboard_online.png",
+    repoPrivate: true,
+    imageUrl: "/portfolio-media/drishti-clinical.png",
     demoUrl: null,
     status: "Prototype",
     highlights: [
@@ -200,6 +203,21 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
 ];
 
 export const INITIAL_EXPERIENCE: ExperienceItem[] = [
+  {
+    id: "evogrow-cofounder",
+    role: "Co-Founder, Software",
+    organization: "EvoGrow LLP",
+    period: "2026 — Present",
+    location: "Bangalore, India",
+    type: "Work",
+    summary: "Leading software architecture, edge AI inference pipelines, and cross-platform product delivery including Drishti Clinical AI.",
+    responsibilities: [
+      "Engineered Drishti, an offline-first Diabetic Retinopathy screening platform with calibrated INT8 edge inference and a 10-subsystem verified FastAPI backend.",
+      "Shipped cross-platform builds across Android APK, Windows, and Linux clinic workstations.",
+      "Directed software delivery across EvoGrow's App, Web, and ERP engineering engagements."
+    ],
+    skills: ["Edge AI", "FastAPI", "Flutter", "TypeScript", "System Architecture"]
+  },
   {
     id: "software-dev-intern",
     role: "Software Engineering & ML Contributor",

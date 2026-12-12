@@ -34,8 +34,8 @@ const FRAGMENT_SHADER = `
     // Natural depth: facial highlights & bridge of nose pop forward, dark hair & backdrop recede
     float depth = smoothstep(0.08, 0.88, lum);
 
-    // 2. Continuous Pointer Parallax Displacement (Lando Norris 3D effect)
-    vec2 parallax = uPointer * (0.026 * (depth - 0.45)) * uHoverStrength;
+    // 2. Subtle Pointer Parallax Displacement (natural depth without facial distortion)
+    vec2 parallax = uPointer * (0.0065 * (depth - 0.45)) * uHoverStrength;
     vec2 displacedUv = uv + parallax;
 
     // 3. Radius-Based Press Shockwave & Gravitational Lensing
@@ -57,25 +57,25 @@ const FRAGMENT_SHADER = `
       // Secondary harmonic ripples trailing the shockwave
       float ripple = sin(waveDist * 52.0) * exp(-max(0.0, waveDist) * 16.0) * smoothstep(0.0, -0.18, waveDist);
       
-      // Combined displacement force
-      float totalWave = (crest * 1.1 + ripple * 0.42) * uPressStrength;
-      displacedUv += pressDir * (totalWave * 0.065);
+      // Combined displacement force (kept subtle so facial features stay clean)
+      float totalWave = (crest * 0.9 + ripple * 0.35) * uPressStrength;
+      displacedUv += pressDir * (totalWave * 0.018);
       waveRing = crest * uPressStrength;
 
-      // Gravitational lens magnification inside the radius while held
+      // Subtle lens sheen inside the radius while held
       if (dist < uPressRadius && uPressHold > 0.01) {
-        float lensMag = smoothstep(uPressRadius, 0.0, dist) * uPressHold * 0.042;
+        float lensMag = smoothstep(uPressRadius, 0.0, dist) * uPressHold * 0.012;
         displacedUv -= pressDir * lensMag;
-        innerGlow = smoothstep(uPressRadius, 0.0, dist) * uPressHold * 0.14;
+        innerGlow = smoothstep(uPressRadius, 0.0, dist) * uPressHold * 0.1;
       }
     }
 
     // Clamp UVs to avoid edge artifacts
     displacedUv = clamp(displacedUv, vec2(0.002), vec2(0.998));
 
-    // 4. Dynamic Chromatic Aberration along wavefront and pointer movement
-    float chromaMag = 0.0035 * uHoverStrength + waveRing * 0.022 + uPressHold * 0.009;
-    vec2 chromaDir = (waveRing > 0.01) ? normalize(displacedUv - uPressPos + vec2(0.0001)) : (uPointer * 0.6);
+    // 4. Minimal Chromatic Aberration (prevents RGB skin/face artifacts)
+    float chromaMag = 0.0005 * uHoverStrength + waveRing * 0.004 + uPressHold * 0.002;
+    vec2 chromaDir = (waveRing > 0.01) ? normalize(displacedUv - uPressPos + vec2(0.0001)) : (uPointer * 0.4);
     vec2 chromaOffset = chromaDir * chromaMag;
 
     float r = texture2D(uPortrait, clamp(displacedUv + chromaOffset, vec2(0.002), vec2(0.998))).r;
@@ -84,7 +84,7 @@ const FRAGMENT_SHADER = `
     vec3 color = vec3(r, g, b);
 
     // 5. Editorial Studio Lighting & Color Grading
-    color = pow(color, vec3(1.08));
+    color = pow(color, vec3(1.02));
 
     // Interactive Cursor Spotlight
     vec2 lightUv = uPointer * 0.5 + vec2(0.5);
@@ -154,6 +154,8 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
 
   // Handle pointer down (Mouse Click or Mobile Touch)
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    window.getSelection()?.removeAllRanges();
     const frame = frameRef.current;
     if (!frame) return;
     const rect = frame.getBoundingClientRect();
@@ -482,8 +484,9 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
   return (
     <div
       ref={frameRef}
-      className={`hero-portrait-frame ${className}`}
+      className={`hero-portrait-frame select-none ${className}`}
       onPointerDown={handlePointerDown}
+      onMouseDown={(e) => e.preventDefault()}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
@@ -495,6 +498,7 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
         transformStyle: 'preserve-3d',
         transition: 'transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1)',
         userSelect: 'none',
+        WebkitUserSelect: 'none',
         cursor: isPressing ? 'grabbing' : 'crosshair',
         touchAction: 'none', // Allows fluid touch gestures and radar pulse without unwanted scrolling
       }}
@@ -579,7 +583,7 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
 
         {/* Technical Callout Badges */}
         <div className="hud-meta-top">
-          <span className="hud-tag">ORBITAL SECTOR // 01</span>
+          <span className="hud-tag">EVOGROW // CO-FOUNDER</span>
           <span className="hud-badge">SYS ACTIVE</span>
         </div>
 

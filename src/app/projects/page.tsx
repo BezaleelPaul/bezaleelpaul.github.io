@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Github, Search } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Github, Lock, Search } from 'lucide-react';
 import { INITIAL_PROJECTS } from '@/data/profileData';
 import { ProjectCategory, ProjectItem } from '@/types/portfolio';
 import { Navbar } from '@/components/layout/Navbar';
@@ -216,15 +216,17 @@ export default function ProjectsPage() {
                     </div>
                   </div>
 
-                  <div className="relative mt-5 aspect-[16/9] overflow-hidden border border-white/10 bg-[#14141D]">
-                    <img
-                      src={project.imageUrl || `https://opengraph.githubassets.com/1/BezaleelPaul/${project.repoUrl.split('/').pop()}`}
-                      alt={`${project.title} project preview`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  {(project.imageUrl || !project.repoPrivate) && (
+                    <div className="relative mt-5 aspect-[16/9] overflow-hidden border border-white/10 bg-[#14141D]">
+                      <img
+                        src={project.imageUrl || `https://opengraph.githubassets.com/1/BezaleelPaul/${project.repoUrl.split('/').pop()}`}
+                        alt={`${project.title} project preview`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <h2 className="mt-5 font-display text-3xl leading-[0.98] tracking-tight text-[#F7F8F2] sm:text-4xl">
                     {project.title}
                   </h2>
@@ -281,15 +283,22 @@ export default function ProjectsPage() {
                   </div>
 
                   <div className="mt-6 flex items-center gap-5">
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-white/55 hover:text-[#D7FF00]"
-                    >
-                      <Github className="h-3.5 w-3.5" />
-                      Source
-                    </a>
+                    {project.repoPrivate ? (
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-white/50">
+                        <Lock className="h-3.5 w-3.5" />
+                        Private repo · Case study
+                      </span>
+                    ) : (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-white/55 hover:text-[#D7FF00]"
+                      >
+                        <Github className="h-3.5 w-3.5" />
+                        Source
+                      </a>
+                    )}
                     {project.demoUrl && (
                       <a
                         href={project.demoUrl}

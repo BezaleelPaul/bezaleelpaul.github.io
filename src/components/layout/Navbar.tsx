@@ -7,7 +7,7 @@ import gsap from 'gsap';
 
 const links = [
   { label: 'Profile', href: '#top' },
-  { label: 'Work', href: '#work' },
+  { label: 'Work', href: '#projects' },
   { label: 'Project Archive', href: '/projects/' },
   { label: 'Studio', href: '/music-studio/' },
   { label: 'Experience', href: '#experience' },

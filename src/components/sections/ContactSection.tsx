@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Mail, Radio } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Mail, Phone, Radio } from 'lucide-react';
 import type { PilotProfile } from '@/types/portfolio';
 
 interface ContactSectionProps {
@@ -7,7 +7,10 @@ interface ContactSectionProps {
 
 export function ContactSection({ profile }: ContactSectionProps) {
   const email = profile.socials.find((social) => social.name === 'Email');
-  const publicLinks = profile.socials.filter((social) => social.primary && social.name !== 'Email');
+  const phone = profile.socials.find((social) => social.name === 'Phone');
+  const publicLinks = profile.socials.filter(
+    (social) => social.primary && social.name !== 'Email' && social.name !== 'Phone'
+  );
 
   return (
     <>
@@ -26,11 +29,18 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 I’m interested in thoughtful engineering, useful products, and working with people
                 who enjoy solving difficult problems. If something is worth building, let’s talk.
               </p>
-              {email && (
-                <a className="contact-email" href={email.url}>
-                  <Mail size={17} /> {email.handle} <ArrowUpRight size={17} />
-                </a>
-              )}
+              <div className="flex flex-col items-start gap-3">
+                {email && (
+                  <a className="contact-email" href={email.url}>
+                    <Mail size={17} /> {email.handle} <ArrowUpRight size={17} />
+                  </a>
+                )}
+                {phone && (
+                  <a className="contact-email" href={phone.url}>
+                    <Phone size={17} /> {phone.handle} <ArrowUpRight size={17} />
+                  </a>
+                )}
+              </div>
             </div>
 
             <div className="contact-orbit" aria-hidden="true" data-reveal>

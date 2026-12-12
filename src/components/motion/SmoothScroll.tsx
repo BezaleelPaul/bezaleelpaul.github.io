@@ -23,10 +23,7 @@ export function SmoothScroll() {
 
     const update = () => ScrollTrigger.update();
     const tick = (time: number) => lenis.raf(time * 1000);
-    const start = () => lenis.start();
 
-    lenis.stop();
-    window.addEventListener('portfolio:intro-complete', start);
     lenis.on('scroll', update);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -82,7 +79,6 @@ export function SmoothScroll() {
 
     return () => {
       window.removeEventListener('load', refresh);
-      window.removeEventListener('portfolio:intro-complete', start);
       cancelAnimationFrame(frame);
       lenis.off('scroll', update);
       gsap.ticker.remove(tick);

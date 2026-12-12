@@ -6,47 +6,58 @@ const basePath = process.env.NEXT_PUBLIC_SITE_BASE_PATH ?? '';
 
 export function HeroSection() {
   return (
-    <section id="top" className="hero space-texture" data-hero-scroll aria-labelledby="hero-title">
+    <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="site-shell hero-topline">
-        <span>01 / Applied AI &amp; software engineering</span>
-        <a className="hero-contact" href="mailto:bezaleel321@gmail.com">BEZALEEL321@GMAIL.COM ↗</a>
+        <span className="inline-flex items-center gap-2">
+          <img
+            src="/evogrow.jpeg"
+            alt="EvoGrow Logo"
+            className="w-5 h-5 rounded object-cover shrink-0"
+          />
+          01 / Co-Founder (Software) · EvoGrow LLP
+        </span>
+        <div className="flex flex-wrap items-center gap-4">
+          <a className="hero-contact" href="tel:+917892347356">+91 7892347356 ↗</a>
+          <a className="hero-contact" href="mailto:bezaleel321@gmail.com">BEZALEEL321@GMAIL.COM ↗</a>
+        </div>
       </div>
 
       <div className="site-shell hero-main">
-        <div className="hero-orbit" aria-hidden="true"><span className="hero-orbit-dot" /></div>
-
-        <div className="hero-copy" data-hero-copy>
-          <p className="hero-kicker hero-reveal">APPLIED AI / SOFTWARE ENGINEERING</p>
-          <h1 id="hero-title" className="display hero-title hero-reveal">
-            <span>BEZALEEL</span>
-            <span className="second-line outline-text">PAUL.</span>
+        <div className="hero-copy">
+          <p className="hero-kicker">APPLIED AI · SOFTWARE ENGINEERING · BENGALURU</p>
+          <h1 id="hero-title" className="display hero-title">
+            <span>Bezaleel</span>
+            <span className="second-line outline-text">Paul.</span>
           </h1>
-          <p className="hero-subtitle hero-reveal">
-            I’m a second-year Computer Science student at CMR University and an IIT Madras BS Data Science student, building practical software with a focus on applied AI.
+          <p className="hero-subtitle">
+            Co-Founder (Software) at EvoGrow LLP and CS &amp; Data Science undergraduate (CMR University · IIT Madras), engineering offline-first clinical AI and dependable software systems.
           </p>
-          <div className="hero-actions hero-reveal">
-            <a className="action-button primary" href="https://github.com/BezaleelPaul" target="_blank" rel="noreferrer">
-              View Work <span aria-hidden="true">↗</span>
+          <div className="hero-actions">
+            <a className="action-button primary" href="#projects">
+              View selected work <span aria-hidden="true">↗</span>
             </a>
             <a className="action-button secondary" href={`${basePath}/resume/`}>
               View / Print Résumé <span aria-hidden="true">↗</span>
             </a>
           </div>
-          <div className="hero-stats hero-reveal" aria-label="Current focus">
-            <div className="hero-stat"><strong>AI</strong><span>Applied research</span></div>
-            <div className="hero-stat"><strong>CS</strong><span>Engineering foundations</span></div>
-            <div className="hero-stat"><strong>Build</strong><span>Projects with evidence</span></div>
+          <div className="hero-stats" aria-label="Current focus">
+            <div className="hero-stat"><strong>EvoGrow</strong><span>Co-Founder · Software</span></div>
+            <div className="hero-stat"><strong>Drishti</strong><span>INT8 Edge Clinical AI</span></div>
+            <div className="hero-stat"><strong>CS + DS</strong><span>CMR Univ · IIT Madras</span></div>
           </div>
         </div>
 
-        <div className="hero-portrait-wrap" role="region" aria-label="Interactive pilot portrait: move pointer to tilt, click to emit signal shockwave">
+        <div
+          className="hero-portrait-wrap"
+          role="region"
+          aria-label="Interactive portrait: move pointer to tilt, click to emit ripple"
+        >
           <PortraitDepth />
         </div>
-        <span className="hero-index">ORBITAL PROFILE / EARTH SECTOR</span>
       </div>
 
       <div className="site-shell hero-bottomline">
-        <span>BUILD WITH INTENT</span>
+        <span>ENGINEERED WITH INTENT</span>
         <span>SCROLL TO EXPLORE ↓</span>
       </div>
     </section>

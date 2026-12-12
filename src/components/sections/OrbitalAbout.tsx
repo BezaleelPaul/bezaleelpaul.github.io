@@ -1,18 +1,18 @@
 export function OrbitalAbout() {
   const principles = [
     'Start with the problem and the people using the product.',
-    'Prefer clear architecture over unnecessary complexity.',
-    'Treat performance, accessibility, and reliability as product features.',
-    'Keep learning through experiments, collaboration, and open source.',
+    'Prefer clear, verifiable architecture over unnecessary complexity.',
+    'Treat offline reliability, performance, and accessibility as core features.',
+    'Build in public, ship real systems, and keep sharpening fundamentals.',
   ];
 
   return (
-    <section id="about" className="orbital-about space-texture" aria-labelledby="about-title">
+    <section id="about" className="orbital-about" aria-labelledby="about-title">
       <div className="site-shell">
         <div className="orbital-about-heading" data-reveal>
           <p className="orbital-eyebrow"><span>01</span> / PROFILE &amp; DIRECTION</p>
           <h2 id="about-title" className="orbital-about-title">
-            CURIOUS BY <span className="accent">DEFAULT.</span><br />
+            ENGINEERING <span className="accent">SYSTEMS</span><br />
             BUILT TO <span className="outline-text">SHIP.</span>
           </h2>
         </div>
@@ -20,24 +20,24 @@ export function OrbitalAbout() {
         <div className="orbital-about-grid">
           <div className="orbital-about-aside">
             <span className="orbital-coordinate">12°58&apos; N / 77°36&apos; E</span>
-            <span className="orbital-status"><i /> BENGALURU, INDIA · OPEN TO OPPORTUNITIES</span>
+            <span className="orbital-status"><i /> BENGALURU, INDIA · EVOGROW CO-FOUNDER</span>
           </div>
           <div className="orbital-about-copy">
             <p className="orbital-about-lead" data-reveal>
-              I&apos;m Bezaleel Paul N — a computer science undergraduate and software developer interested in building useful products across mobile, web, and applied AI.
+              I&apos;m Bezaleel Paul N — Co-Founder (Software) at EvoGrow LLP and a software engineer building practical products across edge AI, mobile, and full-stack web.
             </p>
             <p data-reveal data-reveal-delay="80">
-              I study Computer Science and Engineering at CMR University while pursuing the BS in Data Science programme at IIT Madras. My work moves between Flutter applications, full-stack systems, developer tools, and machine-learning experiments.
+              Alongside leading software architecture and Drishti Clinical AI at EvoGrow, I study Computer Science and Engineering at CMR University and pursue the BS in Data Science programme at IIT Madras.
             </p>
             <p data-reveal data-reveal-delay="160">
-              I care about the engineering behind the interface: thoughtful architecture, responsive performance, dependable behaviour, and making complex ideas understandable to the people who use them.
+              I care about the engineering behind the interface: calibrated on-device inference, clean APIs, 60 FPS responsiveness, and dependable behaviour in real-world environments.
             </p>
           </div>
         </div>
 
         <div className="orbital-education">
           <div className="orbital-subhead">
-            <span>ACADEMIC ORBIT</span><span>01 — 02</span>
+            <span>EDUCATION</span><span>01 — 02</span>
           </div>
           <article className="orbital-education-card" data-reveal>
             <div className="orbital-education-index">01</div>
