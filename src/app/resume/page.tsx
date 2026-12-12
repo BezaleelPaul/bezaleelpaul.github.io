@@ -469,7 +469,7 @@ export default function ResumePage() {
                     </a>
 
                     <a
-                      href="https://codeforces.com/profile/BezaleelPaulN2228"
+                      href="https://codeforces.com/profile/BezaleelPaulN"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded border border-[var(--line)] bg-[rgba(10,10,15,0.45)] p-3 transition-colors hover:border-[var(--accent)]"

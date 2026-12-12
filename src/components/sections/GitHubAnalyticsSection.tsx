@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Star } from 'lucide-react';
 import { GitHubAnalyticsData } from '@/types/portfolio';
+import { useCompetitiveStats } from '@/hooks/useCompetitiveStats';
 
 interface GitHubAnalyticsSectionProps {
   data: GitHubAnalyticsData;
@@ -19,6 +20,7 @@ export const GitHubAnalyticsSection: React.FC<GitHubAnalyticsSectionProps> = ({ 
   const initialIndex = Math.max(0, data.series.length - 1);
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const selectedPoint = data.series[selectedIndex];
+  const cpStats = useCompetitiveStats();
 
   const chart = useMemo(() => {
     const width = 720;
@@ -64,8 +66,8 @@ export const GitHubAnalyticsSection: React.FC<GitHubAnalyticsSectionProps> = ({ 
             ['30d commits', data.stats.total30d],
             ['Public repos', data.stats.repos],
             ['Stars earned', data.stats.stars],
-            ['LeetCode', data.cp.leetcode.solved],
-            ['Codeforces', data.cp.codeforces.rating],
+            ['LeetCode', cpStats.leetcode.solved],
+            ['Codeforces', cpStats.codeforces.rating],
           ].map(([label, value]) => (
             <div
               key={label}

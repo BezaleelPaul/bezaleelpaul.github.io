@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowUpRight, GraduationCap, GitBranch, BrainCircuit, Code2, Play } from 'lucide-react';
+import { ArrowUpRight, GraduationCap, GitBranch, BrainCircuit, Code2, Play, Terminal } from 'lucide-react';
+import { useCompetitiveStats } from '@/hooks/useCompetitiveStats';
 
 const proofItems = [
   {
@@ -70,6 +71,46 @@ const proofItems = [
 ];
 
 export function ProofSection() {
+  const stats = useCompetitiveStats();
+
+  const cfExtraParts = [
+    `Max ${stats.codeforces.maxRating}`,
+    stats.codeforces.rank.charAt(0).toUpperCase() + stats.codeforces.rank.slice(1),
+    ...(stats.codeforces.solved !== undefined ? [`${stats.codeforces.solved} solved`] : []),
+    ...(stats.codeforces.live ? ['Live'] : []),
+  ];
+
+  const dynamicItems = [
+    {
+      number: '01',
+      type: 'PROBLEM SOLVING · LEETCODE',
+      title: 'Practice measured in problems, not claims.',
+      detail: 'Consistent algorithmic practice across data structures, dynamic programming, and graphs on LeetCode.',
+      metric: String(stats.leetcode.solved),
+      metricLabel: 'LeetCode problems solved',
+      extra: `${stats.leetcode.easy} Easy · ${stats.leetcode.medium} Medium · ${stats.leetcode.hard} Hard${stats.leetcode.live ? ' · Live' : ''}`,
+      href: 'https://leetcode.com/u/BezaleelPaulN/',
+      link: 'VIEW LEETCODE PROFILE',
+      icon: Code2,
+    },
+    {
+      number: '02',
+      type: 'COMPETITIVE PROGRAMMING · CODEFORCES',
+      title: 'Rated contest rounds & speed under constraints.',
+      detail: 'Active Codeforces profile tracking contest rating, upsolving, and C++/Python implementation speed.',
+      metric: String(stats.codeforces.rating),
+      metricLabel: 'Codeforces rating',
+      extra: cfExtraParts.join(' · '),
+      href: 'https://codeforces.com/profile/BezaleelPaulN',
+      link: 'VIEW CODEFORCES PROFILE',
+      icon: Terminal,
+    },
+    ...proofItems.slice(1).map((item, idx) => ({
+      ...item,
+      number: `0${idx + 3}`,
+    })),
+  ];
+
   return (
     <section id="proof" className="proof-section" aria-labelledby="proof-title">
       <div className="site-shell">
@@ -82,12 +123,12 @@ export function ProofSection() {
         </div>
 
         <div className="proof-grid">
-          {proofItems.map((item) => {
+          {dynamicItems.map((item) => {
             const Icon = item.icon;
             return (
               <article className="proof-card" key={item.number} data-reveal>
                 <div className="proof-card-top">
-                  <span>{item.number} / 05</span>
+                  <span>{item.number} / 0{dynamicItems.length}</span>
                   <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <p className="proof-type">{item.type}</p>
