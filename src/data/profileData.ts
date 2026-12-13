@@ -175,7 +175,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     stack: ["Python", "ONNX Runtime", "TensorFlow Lite", "Flutter", "EfficientNet-B0", "FastAPI"],
     featured: true,
     repoUrl: "https://github.com/BezaleelPaul/Drishti",
-    repoPrivate: false,
+    repoPrivate: true,
     imageUrl: "/portfolio-media/drishti-clinical.png",
     demoUrl: "/drishti-demo/",
     status: "Production",

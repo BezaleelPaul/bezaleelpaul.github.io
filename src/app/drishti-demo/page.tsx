@@ -9,8 +9,8 @@ import {
   CheckCircle2,
   Cpu,
   Eye,
-  Github,
   Loader2,
+  Lock,
   ShieldAlert,
   Upload,
 } from 'lucide-react';
@@ -285,14 +285,9 @@ export default function DrishtiDemoPage() {
             <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#d7ff00]">
               <Cpu size={13} /> 100% CLIENT-SIDE ONNX WEBASSEMBLY
             </span>
-            <a
-              href="https://github.com/BezaleelPaul/Drishti"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-white/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] hover:border-[#d7ff00] hover:text-[#d7ff00]"
-            >
-              <Github size={13} /> Repo <ArrowUpRight size={12} />
-            </a>
+            <span className="inline-flex items-center gap-1.5 border border-white/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#aeb3a5]">
+              <Lock size={13} /> Private Clinical Source
+            </span>
           </div>
         </header>
 
