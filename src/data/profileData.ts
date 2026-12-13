@@ -49,6 +49,8 @@ export const INITIAL_PROFILE: PilotProfile = {
     { name: "GitHub", handle: "@BezaleelPaul", url: "https://github.com/BezaleelPaul", icon: "github", primary: true },
     { name: "LinkedIn", handle: "in/bezaleel-pauln", url: "https://www.linkedin.com/in/bezaleel-pauln/", icon: "linkedin", primary: true },
     { name: "X (Twitter)", handle: "@BezaleelPaul1", url: "https://x.com/BezaleelPaul1", icon: "twitter", primary: true },
+    { name: "YouTube (Bezaleel Archives)", handle: "@BezaleelPaul-s7t", url: "https://www.youtube.com/@BezaleelPaul-s7t", icon: "youtube", primary: true },
+    { name: "YouTube (Melodic Sanctum)", handle: "@melodicsanctum", url: "https://youtube.com/@melodicsanctum", icon: "youtube" },
     { name: "LeetCode", handle: "BezaleelPaulN", url: "https://leetcode.com/u/BezaleelPaulN/", icon: "code", primary: true },
     { name: "Codeforces", handle: "BezaleelPaulN", url: "https://codeforces.com/profile/BezaleelPaulN", icon: "terminal", primary: true },
     { name: "Kaggle", handle: "bezaleelpaul", url: "https://www.kaggle.com/bezaleelpaul", icon: "database" },

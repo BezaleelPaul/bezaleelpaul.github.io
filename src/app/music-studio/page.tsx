@@ -101,6 +101,29 @@ export default function MusicStudioPage() {
         <p className="studio-metrics-note">Channel analytics supplied by the creator · lifetime views · snapshot provided November 2026</p>
       </section>
 
+      <section className="studio-releases" aria-labelledby="studio-archives-title">
+        <div className="studio-section-head studio-releases-head">
+          <div><p className="studio-kicker">BEZALEEL ARCHIVES / OTHER CONTENT</p><h2 id="studio-archives-title">Faith, engineering &amp; life beyond music.</h2></div>
+          <a className="studio-channel-link" href="https://www.youtube.com/@BezaleelPaul-s7t" target="_blank" rel="noreferrer">VISIT BEZALEEL ARCHIVES ↗</a>
+        </div>
+        <p className="studio-releases-intro">
+          My second YouTube channel bringing together faith, music, studies, fitness, personal growth, and live product walkthroughs under one purpose.
+        </p>
+        <div className="studio-featured-release">
+          <a className="studio-featured-art" href="https://www.youtube.com/watch?v=PSjTkyVPiX0" target="_blank" rel="noreferrer" aria-label="Watch VOXERA Live Product Demo and Architecture Walkthrough on YouTube">
+            <img src="https://i.ytimg.com/vi/PSjTkyVPiX0/hqdefault.jpg" alt="VOXERA Live Product Demo & Architecture Walkthrough video thumbnail" loading="lazy" />
+            <span className="studio-play-mark">▶</span>
+          </a>
+          <div className="studio-featured-copy">
+            <span className="studio-featured-rank">FEATURED UPLOAD · BEZALEEL ARCHIVES</span>
+            <h3>VOXERA — Live Product Demo</h3>
+            <p>Architecture Walkthrough across 22 Indian Languages, plus reflections on faith, studies, fitness, and personal growth.</p>
+            <div className="studio-release-metrics"><span>2:41 RUNTIME</span><span>@BEZALEELPAUL-S7T</span><span>YOUTUBE</span></div>
+            <a href="https://www.youtube.com/watch?v=PSjTkyVPiX0" target="_blank" rel="noreferrer" className="studio-listen-link">WATCH ON YOUTUBE ↗</a>
+          </div>
+        </div>
+      </section>
+
       <section className="studio-player" aria-labelledby="studio-player-title">
         <div className="studio-player-heading">
           <div><p className="studio-kicker">LISTENING DECK / LOCAL PREVIEW</p><h2 id="studio-player-title">Your listening session</h2></div>

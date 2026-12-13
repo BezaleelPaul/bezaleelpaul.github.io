@@ -1,4 +1,5 @@
-import { ArrowDownRight, ArrowUpRight, Mail, Phone, Radio } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Mail, Phone, Radio, Youtube } from 'lucide-react';
+import Link from 'next/link';
 import type { PilotProfile } from '@/types/portfolio';
 
 interface ContactSectionProps {
@@ -49,6 +50,21 @@ export function ContactSection({ profile }: ContactSectionProps) {
               <div className="contact-orbit-core"><Radio size={26} strokeWidth={1.2} /></div>
               <span className="contact-orbit-label contact-orbit-label-top">SIGNAL / 001</span>
               <span className="contact-orbit-label contact-orbit-label-bottom">BENGALURU · INDIA</span>
+            </div>
+          </div>
+
+          <div className="contact-links" style={{ borderBottom: 0 }}>
+            <span className="contact-links-label">OTHER CONTENT · YOUTUBE</span>
+            <div>
+              <a href="https://www.youtube.com/@BezaleelPaul-s7t" target="_blank" rel="noopener noreferrer">
+                <Youtube size={13} /> Bezaleel Archives (@BezaleelPaul-s7t) <ArrowUpRight size={13} />
+              </a>
+              <a href="https://www.youtube.com/watch?v=PSjTkyVPiX0" target="_blank" rel="noopener noreferrer">
+                VOXERA Live Demo &amp; Architecture <ArrowUpRight size={13} />
+              </a>
+              <Link href="/music-studio/">
+                Melodic Sanctum &amp; Sound Room <ArrowUpRight size={13} />
+              </Link>
             </div>
           </div>
 
