@@ -9,16 +9,18 @@ const featured = INITIAL_PROJECTS.filter((project) => project.featured)
   .sort((a, b) => {
     const priority = [
       'drishti-ai',
+      'voxera',
       'celestial-observatory-3d',
       'nadicare-twin-engine',
       'file-organizer-ecosystem',
     ];
     return priority.indexOf(a.id) - priority.indexOf(b.id);
   })
-  .slice(0, 4);
+  .slice(0, 5);
 
 const visualClasses = [
   'work-visual-drishti',
+  'work-visual-observatory',
   'work-visual-observatory',
   'work-visual-nadicare',
   'work-visual-mise',
@@ -26,9 +28,10 @@ const visualClasses = [
 
 const visualLabels = [
   'EXPLAINABLE AI / 01',
-  'ORBITAL MECHANICS / 02',
-  'PHYSIOLOGICAL MODEL / 03',
-  'LOCAL-FIRST SYSTEM / 04',
+  'VOICE & 22 LANGUAGES / 02',
+  'ORBITAL MECHANICS / 03',
+  'PHYSIOLOGICAL MODEL / 04',
+  'LOCAL-FIRST SYSTEM / 05',
 ];
 
 export function SelectedWork() {
@@ -60,7 +63,7 @@ export function SelectedWork() {
           </div>
           <div className="selected-work-intro">
             <p>
-              Four engineering projects across clinical edge AI, simulation, predictive modeling, and local-first tools.
+              Five engineering projects across clinical edge AI, multilingual voice AI, simulation, predictive modeling, and local-first tools.
             </p>
             <Link href="/projects/" className="selected-work-hint">
               OPEN FULL ARCHIVE <ArrowUpRight size={14} />
@@ -108,14 +111,21 @@ export function SelectedWork() {
                     <i /> {project.status.toUpperCase()}
                   </span>
                 </div>
-                <span className="work-visual-index">0{index + 1} / 04</span>
+                <span className="work-visual-index">0{index + 1} / 0{featured.length}</span>
                 <span className="work-visual-label">{visualLabels[index]}</span>
-                {index === 1 && (
+                {project.id === 'voxera' && (
+                  <div className="work-mise-mark">
+                    <span>VOXERA</span>
+                    <i /><i /><i />
+                    <small>22 SCHEDULED LANGUAGES · VOICE &amp; AAC</small>
+                  </div>
+                )}
+                {project.id === 'celestial-observatory-3d' && (
                   <div className="work-planet-system">
                     <i /><i /><i /><b />
                   </div>
                 )}
-                {index === 2 && (
+                {project.id === 'nadicare-twin-engine' && (
                   <div className="work-vitals">
                     <span>HR</span>
                     <strong>↗</strong>
@@ -125,7 +135,7 @@ export function SelectedWork() {
                     <small>MODEL / RECOVERY RESPONSE</small>
                   </div>
                 )}
-                {index === 3 && (
+                {project.id === 'file-organizer-ecosystem' && (
                   <div className="work-mise-mark">
                     <span>MISE</span>
                     <i /><i /><i />

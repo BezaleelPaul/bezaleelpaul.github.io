@@ -195,7 +195,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     solution: "Engineered a Dockerized Flutter Web + FastAPI platform with an offline 22-language phrasebook, filler-word cleanup, neural translation fallback, and eSpeak-NG / Whisper speech support.",
     description: "Built for Scaler × Wispr Flow — India Runs on Voice, combining speech synthesis, multilingual intent translation, and AAC composition with zero required secret keys.",
     stack: ["Flutter", "FastAPI", "Python", "Whisper", "eSpeak-NG", "Docker"],
-    featured: false,
+    featured: true,
     repoUrl: "https://github.com/BezaleelPaul/voxera",
     demoUrl: "/voxera-demo/",
     status: "Active",
