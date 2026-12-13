@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Github, Languages, Mic, Square, Volume2, Youtube } from 'lucide-react';
 
@@ -65,6 +65,7 @@ const LANG_CODES: Record<string, string> = {
   Marathi: 'mr-IN',
 };
 
+const ESPEAK_DATA_CDN = 'https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/';
 const LANG_ISO: Record<string, string> = {
   Kannada: 'kn',
   Hindi: 'hi',
@@ -89,6 +90,13 @@ export default function VoxeraDemoPage() {
   const [speaking, setSpeaking] = useState(false);
   const [audioStatus, setAudioStatus] = useState<string>('Ready — type custom text or pick a preset, then click Speak.');
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const espeakWorkerRef = useRef<{
+    set_voice: (lang: string, name: string, gender: number, age: number, variant: number) => void;
+    get_samplerate: () => number;
+    synthesize: (text: string, cb: (samples: Int16Array) => number) => void;
+  } | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -151,75 +159,112 @@ export default function VoxeraDemoPage() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    if (activeSourceRef.current) {
+      try {
+        activeSourceRef.current.stop();
+      } catch {
+        // Ignore already stopped
+      }
+      activeSourceRef.current = null;
+    }
     setSpeaking(false);
   };
 
-  const playConfirmationTone = () => {
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.18);
-    } catch {
-      // Ignore if AudioContext is blocked
+  const speakWithEspeakWasm = async (text: string, voiceCode: string) => {
+    setAudioStatus(`Loading eSpeak-NG WASM voice (${voiceCode})...`);
+    if (!espeakWorkerRef.current) {
+      const dynamicImport = new Function('u', 'return import(u)') as (u: string) => Promise<{
+        default: (opts?: { locateFile?: (p: string) => string }) => Promise<{
+          eSpeakNGWorker: new () => NonNullable<typeof espeakWorkerRef.current>;
+        }>;
+      }>;
+      const mod = await dynamicImport(`${ESPEAK_DATA_CDN}espeak-ng.js`);
+      const instance = await mod.default({
+        locateFile: (file: string) => `${ESPEAK_DATA_CDN}${file}`,
+      });
+      espeakWorkerRef.current = new instance.eSpeakNGWorker();
     }
+
+    const worker = espeakWorkerRef.current;
+    worker.set_voice(voiceCode, '', 0, 0, 0);
+    const chunks: Int16Array[] = [];
+    worker.synthesize(text, (samples: Int16Array) => {
+      chunks.push(new Int16Array(samples));
+      return 0;
+    });
+
+    const totalSamples = chunks.reduce((sum, c) => sum + c.length, 0);
+    if (totalSamples === 0) {
+      setAudioStatus(`eSpeak-NG produced no audio for "${text}".`);
+      return;
+    }
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') await ctx.resume();
+
+    const sampleRate = worker.get_samplerate() || 22050;
+    const buffer = ctx.createBuffer(1, totalSamples, sampleRate);
+    const channel = buffer.getChannelData(0);
+    let offset = 0;
+    for (const chunk of chunks) {
+      for (let i = 0; i < chunk.length; i++) {
+        channel[offset++] = chunk[i] / 32768;
+      }
+    }
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    activeSourceRef.current = source;
+    setSpeaking(true);
+    setAudioStatus(`Playing in ${voiceCode} via in-browser eSpeak-NG WebAssembly.`);
+    source.onended = () => {
+      if (activeSourceRef.current === source) activeSourceRef.current = null;
+      setSpeaking(false);
+    };
+    source.start();
   };
 
-  const speakText = (text: string, langCode: string, fallbackEnglish?: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setAudioStatus('Web Speech Synthesis is not supported in this browser.');
-      return;
-    }
+  const speakText = (text: string, langCode: string) => {
+    stopAudio();
+    const trimmed = text.trim();
+    if (!trimmed) return;
 
-    const availableVoices = voices.length ? voices : window.speechSynthesis.getVoices();
+    const availableVoices =
+      typeof window !== 'undefined' && 'speechSynthesis' in window
+        ? voices.length
+          ? voices
+          : window.speechSynthesis.getVoices()
+        : [];
     const langPrefix = langCode.split('-')[0].toLowerCase();
-    const exactVoice =
-      availableVoices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase()) ||
-      availableVoices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
+    const exactVoice = availableVoices.find(
+      (v) =>
+        v.lang.toLowerCase() === langCode.toLowerCase() ||
+        v.lang.toLowerCase().startsWith(langPrefix)
+    );
 
-    window.speechSynthesis.cancel();
-
-    if (availableVoices.length === 0) {
-      playConfirmationTone();
-      setAudioStatus(
-        'No OS speech voices found in this browser (common on minimal Linux). Use Chrome/Android/macOS with system TTS voices or run Docker eSpeak-NG.'
-      );
-      return;
-    }
-
-    const speakTarget = exactVoice || !fallbackEnglish ? text : fallbackEnglish;
-    const utterance = new SpeechSynthesisUtterance(speakTarget);
     if (exactVoice) {
+      const utterance = new SpeechSynthesisUtterance(trimmed);
       utterance.voice = exactVoice;
       utterance.lang = exactVoice.lang;
-      setAudioStatus(`Speaking in ${selectedLang} using voice "${exactVoice.name}" (${exactVoice.lang}).`);
-    } else {
-      const enVoice =
-        availableVoices.find((v) => v.lang.toLowerCase().startsWith('en')) || availableVoices[0];
-      if (enVoice) utterance.voice = enVoice;
-      utterance.lang = enVoice?.lang || 'en-US';
-      setAudioStatus(
-        `No ${langCode} voice installed on this OS — speaking English source via "${enVoice?.name || 'default'}" instead.`
-      );
+      utterance.rate = 0.95;
+      utterance.onstart = () => setSpeaking(true);
+      utterance.onend = () => setSpeaking(false);
+      utterance.onerror = () => {
+        setSpeaking(false);
+        void speakWithEspeakWasm(trimmed, langPrefix);
+      };
+      setAudioStatus(`Speaking via browser voice "${exactVoice.name}" (${exactVoice.lang}).`);
+      window.speechSynthesis.speak(utterance);
+      return;
     }
 
-    utterance.rate = 0.95;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => {
-      setSpeaking(false);
-      setAudioStatus('Browser TTS playback was interrupted or blocked.');
-    };
-    window.speechSynthesis.speak(utterance);
+    // Reliable cross-platform fallback (works on Ubuntu Linux Chrome where speechSynthesis has 0 voices)
+    void speakWithEspeakWasm(trimmed, langPrefix);
   };
 
   return (
@@ -348,9 +393,7 @@ export default function VoxeraDemoPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    speakText(customTranslation, LANG_CODES[selectedLang], sourceText)
-                  }
+                  onClick={() => speakText(customTranslation, LANG_CODES[selectedLang])}
                   className="inline-flex items-center gap-2 bg-[#d7ff00] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0a0a0f]"
                 >
                   <Volume2 size={14} /> {speaking ? 'Speaking...' : `Speak (${selectedLang})`}
