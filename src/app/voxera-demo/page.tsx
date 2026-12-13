@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Github, Languages, Mic, Volume2, Youtube } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Github, Languages, Mic, Square, Volume2, Youtube } from 'lucide-react';
 
 const PHRASES = [
   {
@@ -44,7 +44,7 @@ const PHRASES = [
       Telugu: 'దయచేసి నెమ్మదిగా మాట్లాడండి, నేను వాయిస్ సహాయాన్ని ఉపయోగిస్తున్నాను.',
       Malayalam: 'ദയവായി പതുക്കെ സംസാരിക്കൂ, ഞാൻ വോയ്‌സ് സഹായം ഉപയോഗിക്കുകയാണ്.',
       Bengali: 'অনুগ্রহ করে ধীরে বলুন, আমি ভয়েস সহায়তা ব্যবহার করছি।',
-      Marathi: 'कृपया हळू बोला, मी व्हॉइस सहाय्य वापरत आहे.',
+      Marathi: 'कृपया हळू बोला, मी व्हॉइस सहाय्य वापरत आहे।',
     },
   },
 ] as const;
@@ -65,16 +65,38 @@ const LANG_CODES: Record<string, string> = {
   Marathi: 'mr-IN',
 };
 
+const LANG_ISO: Record<string, string> = {
+  Kannada: 'kn',
+  Hindi: 'hi',
+  Tamil: 'ta',
+  Telugu: 'te',
+  Malayalam: 'ml',
+  Bengali: 'bn',
+  Marathi: 'mr',
+};
+
+type SupportedLang = keyof (typeof PHRASES)[0]['translations'];
+
 export default function VoxeraDemoPage() {
   const [selectedPhraseId, setSelectedPhraseId] = useState<string>(PHRASES[0].id);
-  const [selectedLang, setSelectedLang] = useState<keyof (typeof PHRASES)[0]['translations']>('Kannada');
+  const [selectedLang, setSelectedLang] = useState<SupportedLang>('Kannada');
+  const [sourceText, setSourceText] = useState<string>(PHRASES[0].english);
+  const [customTranslation, setCustomTranslation] = useState<string>(PHRASES[0].translations.Kannada);
+  const [translating, setTranslating] = useState(false);
   const [rawTranscript, setRawTranscript] = useState(
     'uhm basically like I need a doctor uh please check my blood pressure you know'
   );
   const [speaking, setSpeaking] = useState(false);
+  const [audioStatus, setAudioStatus] = useState<string>('Ready — type custom text or pick a preset, then click Speak.');
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
-  const phrase = PHRASES.find((p) => p.id === selectedPhraseId) ?? PHRASES[0];
-  const translatedText = phrase.translations[selectedLang];
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const loadVoices = () => setVoices(window.speechSynthesis.getVoices());
+    loadVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
+  }, []);
 
   const cleanedTranscript = useMemo(() => {
     return rawTranscript
@@ -83,15 +105,120 @@ export default function VoxeraDemoPage() {
       .trim();
   }, [rawTranscript]);
 
-  const speakPhrase = (text: string, langCode: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const translateText = async (text: string, targetLang: SupportedLang) => {
+    const trimmed = text.trim();
+    if (!trimmed) {
+      setCustomTranslation('—');
+      return;
+    }
+
+    const preset = PHRASES.find((p) => p.english.toLowerCase() === trimmed.toLowerCase());
+    if (preset) {
+      setCustomTranslation(preset.translations[targetLang]);
+      return;
+    }
+
+    setTranslating(true);
+    try {
+      const iso = LANG_ISO[targetLang] ?? 'hi';
+      const res = await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|${iso}`
+      );
+      if (!res.ok) throw new Error('Translation API unavailable');
+      const json = (await res.json()) as { responseData?: { translatedText?: string } };
+      const translated = json?.responseData?.translatedText;
+      setCustomTranslation(translated || trimmed);
+    } catch {
+      setCustomTranslation(`${trimmed} (offline fallback — external translator unreachable)`);
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  const selectPreset = (id: string) => {
+    const preset = PHRASES.find((p) => p.id === id) ?? PHRASES[0];
+    setSelectedPhraseId(preset.id);
+    setSourceText(preset.english);
+    setCustomTranslation(preset.translations[selectedLang]);
+  };
+
+  const selectLanguage = (lang: SupportedLang) => {
+    setSelectedLang(lang);
+    void translateText(sourceText, lang);
+  };
+
+  const stopAudio = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  };
+
+  const playConfirmationTone = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch {
+      // Ignore if AudioContext is blocked
+    }
+  };
+
+  const speakText = (text: string, langCode: string, fallbackEnglish?: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setAudioStatus('Web Speech Synthesis is not supported in this browser.');
+      return;
+    }
+
+    const availableVoices = voices.length ? voices : window.speechSynthesis.getVoices();
+    const langPrefix = langCode.split('-')[0].toLowerCase();
+    const exactVoice =
+      availableVoices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+      availableVoices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
+
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = langCode;
+
+    if (availableVoices.length === 0) {
+      playConfirmationTone();
+      setAudioStatus(
+        'No OS speech voices found in this browser (common on minimal Linux). Use Chrome/Android/macOS with system TTS voices or run Docker eSpeak-NG.'
+      );
+      return;
+    }
+
+    const speakTarget = exactVoice || !fallbackEnglish ? text : fallbackEnglish;
+    const utterance = new SpeechSynthesisUtterance(speakTarget);
+    if (exactVoice) {
+      utterance.voice = exactVoice;
+      utterance.lang = exactVoice.lang;
+      setAudioStatus(`Speaking in ${selectedLang} using voice "${exactVoice.name}" (${exactVoice.lang}).`);
+    } else {
+      const enVoice =
+        availableVoices.find((v) => v.lang.toLowerCase().startsWith('en')) || availableVoices[0];
+      if (enVoice) utterance.voice = enVoice;
+      utterance.lang = enVoice?.lang || 'en-US';
+      setAudioStatus(
+        `No ${langCode} voice installed on this OS — speaking English source via "${enVoice?.name || 'default'}" instead.`
+      );
+    }
+
     utterance.rate = 0.95;
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    utterance.onerror = () => {
+      setSpeaking(false);
+      setAudioStatus('Browser TTS playback was interrupted or blocked.');
+    };
     window.speechSynthesis.speak(utterance);
   };
 
@@ -136,17 +263,17 @@ export default function VoxeraDemoPage() {
             </h1>
           </div>
           <p className="text-sm leading-relaxed text-[#aeb3a5] lg:col-span-4">
-            Interactive browser preview of VOXERA&apos;s offline AAC phrasebook, transcript filler-cleanup pipeline,
-            and Web Speech TTS playback. Full FastAPI + Flutter + eSpeak-NG stack runs via Docker.
+            Interactive browser preview of VOXERA&apos;s custom text-to-speech, live translation, and transcript
+            filler-cleanup pipeline. Full FastAPI + Flutter + eSpeak-NG stack runs via Docker.
           </p>
         </section>
 
-        {/* Interactive Phrasebook + TTS */}
+        {/* Interactive Custom Type + Phrasebook + TTS */}
         <section className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-5 border border-white/15 bg-[#101016] p-6 lg:col-span-7">
             <div className="flex items-center justify-between">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d7ff00]">
-                1. OFFLINE PHRASEBOOK &amp; SPEECH SYNTHESIS
+                1. CUSTOM INPUT, TRANSLATION &amp; VOICE OUTPUT
               </p>
               <Languages size={15} className="text-[#d7ff00]" />
             </div>
@@ -156,9 +283,9 @@ export default function VoxeraDemoPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedPhraseId(item.id)}
+                  onClick={() => selectPreset(item.id)}
                   className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] ${
-                    selectedPhraseId === item.id
+                    selectedPhraseId === item.id && sourceText === item.english
                       ? 'border-[#d7ff00] bg-[#d7ff00] font-bold text-[#0a0a0f]'
                       : 'border-white/20 text-[#aeb3a5] hover:border-white/40'
                   }`}
@@ -169,11 +296,11 @@ export default function VoxeraDemoPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(phrase.translations) as Array<keyof typeof phrase.translations>).map((lang) => (
+              {(Object.keys(PHRASES[0].translations) as SupportedLang[]).map((lang) => (
                 <button
                   key={lang}
                   type="button"
-                  onClick={() => setSelectedLang(lang)}
+                  onClick={() => selectLanguage(lang)}
                   className={`border px-2.5 py-1 font-mono text-[10px] ${
                     selectedLang === lang
                       ? 'border-[#d7ff00] bg-[#d7ff00]/15 text-[#d7ff00]'
@@ -186,23 +313,66 @@ export default function VoxeraDemoPage() {
             </div>
 
             <div className="space-y-3 border border-white/10 bg-[#0a0a0f] p-5">
-              <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-[#aeb3a5]">
-                ENGLISH SOURCE
-              </span>
-              <p className="text-base text-[#f7f8f2]">{phrase.english}</p>
+              <label className="block">
+                <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-[#aeb3a5]">
+                  ENGLISH SOURCE (TYPE ANY CUSTOM MESSAGE)
+                </span>
+                <textarea
+                  rows={2}
+                  value={sourceText}
+                  onChange={(e) => {
+                    setSelectedPhraseId('custom');
+                    setSourceText(e.target.value);
+                  }}
+                  placeholder="Type anything to translate and speak..."
+                  className="mt-2 w-full border border-white/15 bg-[#101016] p-2.5 text-sm text-[#f7f8f2] focus:border-[#d7ff00] focus:outline-none"
+                />
+              </label>
+
               <div className="border-t border-white/10 pt-3">
                 <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-[#d7ff00]">
                   {selectedLang.toUpperCase()} ({LANG_CODES[selectedLang]})
                 </span>
-                <p className="mt-1 text-lg font-medium text-[#f7f8f2]">{translatedText}</p>
+                <p className="mt-1 text-lg font-medium text-[#f7f8f2]">
+                  {translating ? 'Translating...' : customTranslation}
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={() => speakPhrase(translatedText, LANG_CODES[selectedLang])}
-                className="mt-2 inline-flex items-center gap-2 bg-[#d7ff00] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0a0a0f]"
-              >
-                <Volume2 size={14} /> {speaking ? 'Speaking...' : `Speak in ${selectedLang}`}
-              </button>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => void translateText(sourceText, selectedLang)}
+                  className="border border-white/25 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#f7f8f2] hover:border-[#d7ff00] hover:text-[#d7ff00]"
+                >
+                  Translate
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakText(customTranslation, LANG_CODES[selectedLang], sourceText)
+                  }
+                  className="inline-flex items-center gap-2 bg-[#d7ff00] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0a0a0f]"
+                >
+                  <Volume2 size={14} /> {speaking ? 'Speaking...' : `Speak (${selectedLang})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => speakText(sourceText, 'en-US')}
+                  className="inline-flex items-center gap-2 border border-[#d7ff00]/50 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#d7ff00]"
+                >
+                  <Volume2 size={14} /> Speak English
+                </button>
+                {speaking && (
+                  <button
+                    type="button"
+                    onClick={stopAudio}
+                    className="inline-flex items-center gap-1.5 border border-white/25 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#aeb3a5]"
+                  >
+                    <Square size={12} /> Stop
+                  </button>
+                )}
+              </div>
+              <p className="font-mono text-[10px] leading-relaxed text-[#aeb3a5]">{audioStatus}</p>
             </div>
           </div>
 
@@ -232,6 +402,18 @@ export default function VoxeraDemoPage() {
               <p className="mt-2 font-mono text-xs leading-relaxed text-[#f7f8f2]">
                 {cleanedTranscript || '—'}
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!cleanedTranscript) return;
+                  setSelectedPhraseId('custom');
+                  setSourceText(cleanedTranscript);
+                  void translateText(cleanedTranscript, selectedLang);
+                }}
+                className="mt-3 border border-white/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#aeb3a5] hover:border-[#d7ff00] hover:text-[#d7ff00]"
+              >
+                Send Cleaned Text to Translator ↑
+              </button>
             </div>
 
             <div>
