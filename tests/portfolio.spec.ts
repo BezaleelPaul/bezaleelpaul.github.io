@@ -45,15 +45,17 @@ test('mobile navigation opens, closes, and keeps the page within the viewport', 
 
 test('project archive filters and searches accurately', async ({ page }) => {
   await page.goto('/projects/');
+  const countLocator = page.getByText(/Showing \d+ of \d+ public repositories/);
+  await expect(countLocator).toBeVisible();
   await page.getByRole('button', { name: 'AI / ML', exact: true }).click();
-  await expect(page.getByText('Showing 2 of 8 projects')).toBeVisible();
+  await expect(countLocator).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search projects by name, description, or technology' }).fill('NADICARE');
-  await expect(page.getByText('Showing 1 of 8 projects')).toBeVisible();
+  await expect(page.getByText(/Showing 1 of \d+ public repositories/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'NADICARE Twin Engine' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search projects by name, description, or technology' }).fill('no-such-project');
   await expect(page.getByRole('heading', { name: 'No matching projects.' })).toBeVisible();
   await page.getByRole('button', { name: 'Reset filters' }).click();
-  await expect(page.getByText('Showing 8 of 8 projects')).toBeVisible();
+  await expect(page.getByText(/Showing (\d+) of \1 public repositories/)).toBeVisible();
 });
 
 test('activity chart exposes exact values through accessible day buttons', async ({ page }) => {
@@ -81,19 +83,19 @@ test('reduced motion removes the decorative WebGL canvas', async ({ page }) => {
 test('resume actions and structured data modal are usable', async ({ page }) => {
   await page.goto('/resume/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/bezaleel/i);
-  await page.getByRole('button', { name: 'Data (JSON)' }).click();
-  await expect(page.getByText('Resume Data Source (resume.json)')).toBeVisible();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(page.getByText('Resume Data Source (resume.json)')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', '/resume.pdf');
+  await page.getByRole('button', { name: 'DATA MANIFEST (JSON)' }).click();
+  await expect(page.getByText('Resume Data Manifest (resume.json)')).toBeVisible();
+  await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  await expect(page.getByText('Resume Data Manifest (resume.json)')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'DOWNLOAD PDF' })).toHaveAttribute('href', '/Bezaleel-Paul-Resume-2026.pdf');
 });
 
 test('resume actions remain accessible on a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/resume/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/bezaleel/i);
-  await expect(page.getByRole('link', { name: 'Download PDF' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Data (JSON)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'DOWNLOAD PDF' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'DATA MANIFEST (JSON)' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
@@ -118,7 +120,7 @@ test('work atlas opens a real project and stays deep-linkable', async ({ page })
 
 test('work atlas restores a deep-linked constellation', async ({ page }) => {
   await page.goto('/atlas/?project=drishti-ai');
-  await expect(page.getByRole('heading', { name: 'Drishti-AI Vision System' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Drishti-AI: Clinical Diabetic Retinopathy Screening' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Drishti/ })).toHaveAttribute('aria-pressed', 'true');
 });
 

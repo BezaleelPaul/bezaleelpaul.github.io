@@ -121,6 +121,7 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
   const imgRef = useRef<HTMLImageElement>(null);
 
   const [glReady, setGlReady] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isPressing, setIsPressing] = useState(false);
   const [hudRadiusPx, setHudRadiusPx] = useState(0);
   const [hudPressPoint, setHudPressPoint] = useState<{ x: number; y: number } | null>(null);
@@ -217,6 +218,7 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
     // Check prefers-reduced-motion
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
+      setPrefersReducedMotion(true);
       return;
     }
 
@@ -532,21 +534,23 @@ export function PortraitDepth({ className = '' }: PortraitDepthProps) {
         Displays dynamic parallax, depth displacement, and expanding radius shockwave.
         Matches exact aspect ratio and Retina DPR.
       */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-          objectFit: 'contain',
-          objectPosition: 'bottom center',
-          opacity: glReady ? 1 : 0,
-          transition: 'opacity 0.35s ease',
-        }}
-      />
+      {!prefersReducedMotion && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            objectFit: 'contain',
+            objectPosition: 'bottom center',
+            opacity: glReady ? 1 : 0,
+            transition: 'opacity 0.35s ease',
+          }}
+        />
+      )}
 
       {/* 
         Interactive HUD Press Radar Ring ("press like a size of radius"):
