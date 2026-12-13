@@ -190,6 +190,7 @@ export default function DrishtiDemoPage() {
 
   const sessionRef = useRef<import('onnxruntime-web').InferenceSession | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const initialRunDone = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -261,7 +262,14 @@ export default function DrishtiDemoPage() {
     setSelectedSrc(url);
     setEnhancedPreview(null);
     setResult(null);
+    void runInference(url);
   };
+
+  useEffect(() => {
+    if (initialRunDone.current) return;
+    initialRunDone.current = true;
+    void runInference(SAMPLES[0].src);
+  }, [runInference]);
 
   return (
     <main className="min-h-screen bg-[#0a0a0f] text-[#f7f8f2] px-5 py-8 sm:px-10">
@@ -354,6 +362,7 @@ export default function DrishtiDemoPage() {
                     setSelectedSrc(sample.src);
                     setEnhancedPreview(null);
                     setResult(null);
+                    void runInference(sample.src);
                   }}
                   className={`border p-2 text-left transition ${
                     selectedSrc === sample.src
