@@ -46,14 +46,14 @@ test('mobile navigation opens, closes, and keeps the page within the viewport', 
 test('project archive filters and searches accurately', async ({ page }) => {
   await page.goto('/projects/');
   await page.getByRole('button', { name: 'AI / ML', exact: true }).click();
-  await expect(page.getByText('Showing 2 of 7 projects')).toBeVisible();
+  await expect(page.getByText('Showing 2 of 8 projects')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search projects by name, description, or technology' }).fill('NADICARE');
-  await expect(page.getByText('Showing 1 of 7 projects')).toBeVisible();
+  await expect(page.getByText('Showing 1 of 8 projects')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'NADICARE Twin Engine' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search projects by name, description, or technology' }).fill('no-such-project');
   await expect(page.getByRole('heading', { name: 'No matching projects.' })).toBeVisible();
   await page.getByRole('button', { name: 'Reset filters' }).click();
-  await expect(page.getByText('Showing 7 of 7 projects')).toBeVisible();
+  await expect(page.getByText('Showing 8 of 8 projects')).toBeVisible();
 });
 
 test('activity chart exposes exact values through accessible day buttons', async ({ page }) => {

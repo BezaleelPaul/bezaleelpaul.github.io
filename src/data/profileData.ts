@@ -94,7 +94,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     repoUrl: "https://github.com/BezaleelPaul/bnmit-nadicare-health",
     repoPrivate: true,
     imageUrl: "",
-    demoUrl: null,
+    demoUrl: "/nadicare-demo/",
     status: "Active",
     metrics: "Simulates continuous physiological load curves with dynamic recovery prediction.",
     highlights: [
@@ -166,22 +166,44 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
   },
   {
     id: "drishti-ai",
-    title: "Drishti-AI: Explainable Retinal Screening",
-    tagline: "A Smart India Hackathon software prototype exploring explainable AI for diabetic-retinopathy screening in resource-constrained settings.",
+    title: "Drishti-AI: Clinical Diabetic Retinopathy Screening",
+    tagline: "Offline-first clinical diabetic retinopathy screening with quantized INT8 edge models and live browser ONNX inference.",
     category: "AI / ML",
-    problem: "Retinal image screening workflows need clear image-quality checks, interpretable model evidence, and a clinician review path—especially where connectivity and specialist access are limited.",
-    solution: "Leading a multidisciplinary prototype that explores fundus-image quality assessment, DR grading, explainability outputs, and a clinician-in-the-loop review workflow.",
-    description: "An ongoing applied-AI project focused on responsible model evaluation and a practical screening workflow. Offline operation and deployment performance remain validation goals, not claimed production results.",
-    stack: ["Python", "TensorFlow", "Flutter", "Computer Vision", "Explainable AI", "MATLAB"],
+    problem: "Retinal image screening workflows need clear image-quality checks, interpretable model evidence, and high referable sensitivity—especially where connectivity and specialist access are limited.",
+    solution: "Built an offline-first EfficientNet-B0 pipeline with Ben Graham illumination subtraction, calibrated ordinal grading, 10-subsystem verification harnesses, and live WebAssembly ONNX execution.",
+    description: "Self-contained diabetic retinopathy screening platform combining a 5.08 MB INT8 TFLite edge model, FastAPI clinical backend, and a live client-side ONNX WebAssembly demo.",
+    stack: ["Python", "ONNX Runtime", "TensorFlow Lite", "Flutter", "EfficientNet-B0", "FastAPI"],
     featured: true,
-    repoUrl: "https://github.com/BezaleelPaul/Drishti-AI",
-    repoPrivate: true,
+    repoUrl: "https://github.com/BezaleelPaul/Drishti",
+    repoPrivate: false,
     imageUrl: "/portfolio-media/drishti-clinical.png",
-    demoUrl: null,
-    status: "Prototype",
+    demoUrl: "/drishti-demo/",
+    status: "Production",
+    metrics: "96.28% Sensitivity · 91.03% Specificity · QWK 0.8739 · 731 APTOS-2019 holdout images",
     highlights: [
-      "Modular image preprocessing and bounding box evaluation",
-      "Clean API separation for vision inference engines"
+      "96.28% referable sensitivity & 97.30% NPV on 731 APTOS-2019 holdout images",
+      "5.08 MB INT8 quantized edge model + 16 MB ONNX model running live in-browser",
+      "10-subsystem clinical verification harness and automated end-to-end rehearsal"
+    ]
+  },
+  {
+    id: "voxera",
+    title: "VOXERA: Voice-First Multilingual Communication",
+    tagline: "Voice-first multimodal & AAC communication prototype supporting 22 Scheduled Indian languages.",
+    category: "Full-Stack",
+    problem: "Voice and AAC tools rarely handle code-switching, filler-word cleanup, and offline fallback across India's 22 Scheduled languages in one unified flow.",
+    solution: "Engineered a Dockerized Flutter Web + FastAPI platform with an offline 22-language phrasebook, filler-word cleanup, neural translation fallback, and eSpeak-NG / Whisper speech support.",
+    description: "Built for Scaler × Wispr Flow — India Runs on Voice, combining speech synthesis, multilingual intent translation, and AAC composition with zero required secret keys.",
+    stack: ["Flutter", "FastAPI", "Python", "Whisper", "eSpeak-NG", "Docker"],
+    featured: false,
+    repoUrl: "https://github.com/BezaleelPaul/voxera",
+    demoUrl: "/voxera-demo/",
+    status: "Active",
+    metrics: "22 Scheduled Indian languages · Offline phrasebook + live Web Speech demo",
+    highlights: [
+      "Covers all 22 Scheduled Indian languages for medical, civic, and daily AAC intents",
+      "Transcript filler-cleanup pipeline and structured voice-flow endpoints",
+      "Live walkthrough on YouTube (@BezaleelPaul-s7t) and interactive browser demo"
     ]
   },
   {
