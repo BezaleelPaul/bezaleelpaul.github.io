@@ -1019,6 +1019,25 @@ a { color: inherit; text-decoration: none; }
 .resume-button { display:inline-flex; align-items:center; gap:12px; min-height:42px; padding:0 18px; color:var(--bg); background:var(--accent); border:1px solid var(--accent); font:700 10px var(--mono); letter-spacing:.12em; text-transform:uppercase; transition:background .2s ease,color .2s ease,transform .2s ease; }
 .resume-button:hover { color:var(--accent); background:transparent; transform:translateY(-2px); }
 .hero { position:relative; display:flex; min-height:100svh; flex-direction:column; justify-content:space-between; padding-top:76px; overflow:hidden; }
+.hero::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(44vw, 520px);
+  height: min(48vh, 420px);
+  pointer-events: none;
+  z-index: 1;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(215, 255, 0, 0.055) 0px,
+    rgba(215, 255, 0, 0.055) 2px,
+    transparent 2px,
+    transparent 14px
+  );
+  mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 72%);
+}
 .hero-topline,.hero-bottomline { display:flex; align-items:center; justify-content:space-between; gap:18px; padding-block:22px; border-bottom:1px solid var(--line); color:var(--muted); font:9px var(--mono); letter-spacing:.14em; text-transform:uppercase; }
 .hero-bottomline { border-top:1px solid var(--line); border-bottom:0; }
 .hero-main { position:relative; display:flex; min-height:min(690px,76svh); align-items:center; padding-block:65px; }
@@ -2124,6 +2143,22 @@ html.lenis.lenis-stopped { overflow:hidden; }
   border: 1px dashed rgba(255,255,255,.2);
   border-radius: 50%;
 }
+.contact-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 29%;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(215, 255, 0, 0.09) 0px,
+    rgba(215, 255, 0, 0.09) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+  mask-image: radial-gradient(circle, transparent 36%, #000 38%, #000 96%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 36%, #000 38%, #000 96%, transparent 100%);
+}
 .contact-orbit-core {
   display: grid;
   place-items: center;
@@ -2170,11 +2205,27 @@ html.lenis.lenis-stopped { overflow:hidden; }
 }
 .contact-links a:hover { color: #d7ff00; }
 .contact-transmission {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
   padding: 35px 0 40px;
+}
+.contact-transmission::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(215, 255, 0, 0.45) 0px,
+    rgba(215, 255, 0, 0.45) 4px,
+    transparent 4px,
+    transparent 10px
+  );
 }
 .contact-transmission span {
   color: #d7ff00;
@@ -2467,6 +2518,27 @@ html.lenis.lenis-stopped { overflow:hidden; }
   position:relative; z-index:1; min-height:260px; overflow:hidden;
   border-bottom:1px solid rgba(255,255,255,.13);
   background:radial-gradient(ellipse at 50% 54%,rgba(215,255,0,.09),transparent 54%),linear-gradient(135deg,#10151a,#0a0b10 72%);
+}
+.orbital-project-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(215, 255, 0, 0.05) 0px,
+    rgba(215, 255, 0, 0.05) 1px,
+    transparent 1px,
+    transparent 13px
+  );
+  mask-image: linear-gradient(135deg, #000 0%, transparent 55%, #000 100%);
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 55%, #000 100%);
+  opacity: 0.7;
+  transition: opacity 260ms ease;
+}
+.orbital-project-card:hover .orbital-project-art::after {
+  opacity: 1;
 }
 .orbital-project-card-2 .orbital-project-art { background:radial-gradient(ellipse at 50% 54%,rgba(119,175,194,.13),transparent 56%),linear-gradient(135deg,#10151a,#0a0b10 72%); }
 .orbital-project-card-3 .orbital-project-art { background:radial-gradient(ellipse at 50% 54%,rgba(190,158,121,.12),transparent 56%),linear-gradient(135deg,#171513,#0a0b10 72%); }
