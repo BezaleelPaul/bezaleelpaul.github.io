@@ -3,7 +3,14 @@ import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { ScrollAnimations } from '@/components/motion/ScrollAnimations';
 import './globals.css';
 
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : 'https://bezaleelpaul.github.io';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Bezaleel Paul — Co-Founder (Software) at EvoGrow · Applied AI & Systems',
   description:
     'Co-Founder (Software) at EvoGrow LLP. B.Tech CSE at CMR University and BS Data Science at IIT Madras. Building Drishti Clinical AI, edge inference pipelines, and scalable software.',
@@ -20,9 +27,23 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Bezaleel Paul — Co-Founder (Software) at EvoGrow · Applied AI & Systems',
     description: 'EvoGrow Co-Founder (Software) · Applied AI · Full-Stack & Mobile Engineering',
-    url: 'https://bezaleelpaul.github.io/',
+    url: siteUrl,
     siteName: 'Bezaleel Paul',
     type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Bezaleel Paul — Co-Founder (Software) at EvoGrow · Applied AI & Systems',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Bezaleel Paul — Co-Founder (Software) at EvoGrow · Applied AI & Systems',
+    description: 'EvoGrow Co-Founder (Software) · Applied AI · Full-Stack & Mobile Engineering',
+    images: ['/og-image.png'],
   },
   robots: { index: true, follow: true },
 };
